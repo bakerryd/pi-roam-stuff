@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "yren.diet",
+	"version": "0.1.0",
+	"title": "Diet",
+	"description": "Tracks meals from text and photos, weight and goals, with a dietary agent that analyses the history, and gives every agent in this Pi tools to read and log it.",
+	"icon": "monitoring"
+}

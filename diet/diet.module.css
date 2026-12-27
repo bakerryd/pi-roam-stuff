@@ -1,0 +1,374 @@
+/* The Diet app: the diary's cards in a scroller beside the agent's conversation; under 60rem of pane, one of them at a
+ * time with a switch above. Elanor's tokens only. */
+
+.app {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-block-size: 0;
+}
+
+.pane {
+	container-type: size;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-block-size: 0;
+	min-inline-size: 0;
+}
+
+.screen {
+	display: grid;
+	flex: 1;
+	grid-template-columns: minmax(0, 1fr) minmax(22rem, 28rem);
+	min-block-size: 0;
+}
+
+.sides {
+	display: none;
+}
+
+.diary {
+	container-type: inline-size;
+	min-block-size: 0;
+	overflow-y: auto;
+	padding: var(--semantic-dimension-space-padding-large);
+}
+
+.agent {
+	display: flex;
+	flex-direction: column;
+	min-block-size: 0;
+	min-inline-size: 0;
+	border-inline-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+@container (inline-size < 60rem) {
+	.screen {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+
+	.sides {
+		display: flex;
+		justify-self: center;
+		margin-block: var(--semantic-dimension-space-gap-small);
+	}
+
+	.diary,
+	.agent {
+		grid-area: 2 / 1;
+		border: 0;
+	}
+
+	.diary {
+		padding: var(--semantic-dimension-space-padding-medium);
+	}
+
+	.screen[data-side="diary"] > .agent,
+	.screen[data-side="agent"] > .diary {
+		visibility: hidden;
+	}
+}
+
+.cards {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-medium);
+	max-inline-size: 60rem;
+	margin-inline: auto;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+@container (inline-size >= 40rem) {
+	.cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.cards > [data-wide] {
+		grid-column: 1 / -1;
+	}
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+	padding: var(--semantic-dimension-space-padding-large);
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-primary);
+}
+
+.cardHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.dayMoves,
+.mealActs {
+	display: flex;
+	flex: none;
+}
+
+.secondary {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.number {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.big {
+	font-size: 2rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+}
+
+.figure {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.totals {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.macros {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-medium);
+	grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+}
+
+.macro {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+}
+
+.empty {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	padding-block: var(--semantic-dimension-space-padding-medium);
+}
+
+.meals {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.meal {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding-block: var(--semantic-dimension-space-padding-small);
+	border-block-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+.photo {
+	flex: none;
+	inline-size: 4.5rem;
+	block-size: 4.5rem;
+	overflow: hidden;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-skeleton);
+}
+
+.photo > img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+.mealBody {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+.mealHead {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.mealName {
+	font-weight: 600;
+}
+
+.mealParts {
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.bars {
+	position: relative;
+	display: flex;
+	align-items: stretch;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	block-size: 7rem;
+}
+
+.targetLine {
+	position: absolute;
+	inset-inline: 0;
+	border-block-start: var(--semantic-dimension-border-width-small) dashed var(--semantic-color-border-primary);
+	pointer-events: none;
+}
+
+.bar {
+	display: flex;
+	flex: 1;
+	align-items: flex-end;
+	min-inline-size: 0;
+	padding: 0;
+	border: 0;
+	border-block-end: 2px solid var(--semantic-color-border-secondary);
+	background: none;
+}
+
+.bar[aria-pressed="true"] {
+	border-block-end-color: var(--semantic-color-text-primary);
+}
+
+.bar:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: 1px;
+}
+
+@media (hover: hover) {
+	.bar:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.barFill {
+	inline-size: 100%;
+	border-start-start-radius: var(--semantic-dimension-radius-small);
+	border-start-end-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-fill-primary-information);
+}
+
+.barFill[data-over] {
+	background: var(--semantic-color-background-fill-primary-warning);
+}
+
+.line {
+	inline-size: 100%;
+	block-size: auto;
+}
+
+.weightPath {
+	fill: none;
+	stroke: var(--semantic-color-background-fill-primary-information);
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+
+.weightDot {
+	fill: var(--semantic-color-background-fill-primary-information);
+}
+
+.goalLine {
+	stroke: var(--semantic-color-border-primary);
+	stroke-dasharray: 4 4;
+}
+
+.weigh {
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-small);
+	margin-block-start: auto;
+}
+
+.weigh > :first-child {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.review {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+.review > ul {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	margin: 0;
+	padding-inline-start: 1.25rem;
+}
+
+.summary {
+	font-weight: 600;
+}
+
+.goals {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-medium);
+	grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+	padding-block-start: var(--semantic-dimension-space-padding-medium);
+}
+
+.goals > [data-wide],
+.goalsFoot {
+	grid-column: 1 / -1;
+}
+
+.goalsFoot {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+}
+
+.start {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: var(--semantic-dimension-space-gap-medium);
+	padding: var(--semantic-dimension-space-padding-x-large);
+}
+
+.coach {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-block-size: 0;
+}
+
+.shortcuts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	margin: 0;
+	padding: 0 0 var(--semantic-dimension-space-padding-small);
+	border: 0;
+}

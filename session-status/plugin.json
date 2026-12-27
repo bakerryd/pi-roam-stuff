@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "yren.session-status",
+	"version": "0.1.0",
+	"title": "Working, Waiting and Done",
+	"description": "Three groups in the coding sidebar: the sessions still working, those waiting for your response, and those done but not looked at yet.",
+	"requires": ["pi.coding", "pi.sessions"]
+}

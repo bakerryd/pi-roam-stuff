@@ -1,0 +1,65 @@
+/* As the sidebar's own Pinned group (`--rail-*` are the sidebar's). */
+.group {
+	gap: 0;
+	padding-block-end: 0;
+}
+
+.folder {
+	appearance: none;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-control-gap-large);
+	inline-size: 100%;
+	min-block-size: var(--semantic-dimension-size-medium);
+	padding-block: 0;
+	padding-inline: var(--rail-row-start) var(--rail-row-end);
+	text-align: start;
+}
+
+.icon,
+.chevron {
+	display: inline-flex;
+}
+
+.icon > svg,
+.chevron > svg {
+	block-size: var(--semantic-dimension-size-icon);
+	inline-size: var(--semantic-dimension-size-icon);
+}
+
+.name {
+	flex: 1;
+	font-weight: 700;
+}
+
+/* Under the group's name: past its icon and gap. */
+.none {
+	color: var(--semantic-color-text-secondary);
+	padding-inline-start: calc(
+		var(--rail-row-start) +
+		var(--semantic-dimension-size-icon) +
+		var(--semantic-dimension-space-control-gap-large)
+	);
+}
+
+.folder[aria-expanded="false"] > .chevron {
+	transform: rotate(-90deg);
+}
+
+/* The sidebar's own folder names (projects, Archive, groups of things) bold too; sessions stay as they are. */
+:global([data-coding-item-of="place"] [data-coding-row-name]),
+:global([data-coding-inert] > span),
+:global([data-coding-archive-name]),
+:global([data-coding-group-name]),
+:global([data-coding-things-fold-name]) {
+	font-weight: 700;
+}
+
+:global([data-coding-item-of="session"] [data-coding-row-name]) {
+	font-weight: inherit;
+}

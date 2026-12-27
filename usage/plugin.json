@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "yren.usage",
+	"version": "0.1.0",
+	"title": "Usage",
+	"description": "Model usage dashboard in Ctrl+K: Claude, Codex and Radius limits, and tokens and cost per model."
+}

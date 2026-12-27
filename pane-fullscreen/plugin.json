@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "yren.pane-fullscreen",
+	"version": "0.1.0",
+	"title": "Full-screen panes",
+	"description": "A full-screen button (diagonal double arrow) on every tab band."
+}

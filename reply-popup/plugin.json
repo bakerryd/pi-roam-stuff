@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "yren.reply-popup",
+	"version": "0.1.0",
+	"title": "Reply popup",
+	"description": "Select words in an answer to reply to them: add the reply to your message as a chip you can edit, or send it to the agent right away."
+}

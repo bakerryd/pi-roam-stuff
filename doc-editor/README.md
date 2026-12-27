@@ -1,0 +1,72 @@
+# Document editor
+
+Documents edited as they read. A heading looks like a heading while you type it, a table is a table, a checklist has
+boxes: never `### heading`. What is kept is still the Markdown text agents read and write, with their tools for
+documents unchanged.
+
+It draws the built-in Document kind (`pi.markdown-documents.document`) in place of the built-in view, so every document
+there already opens in it. Turn the plugin off, and the built-in view is back; nothing of a document changes.
+
+## What it does
+
+- **Modes** (top right): Editing; Suggesting, where your edits become suggestions to accept or reject; Viewing, which
+  hides suggestions and comments.
+- **Select words** for their style, bold, italic, underline and more, code, text colour, highlight, lists, alignment, a
+  link, a reaction or a comment. Comments wait beside their words until you send them together to the session's agent.
+- **The bar at the foot** puts in a table, a picture or video, lists (bulleted, numbered, checklist, toggle), a quote, a
+  code block, a divider, a table of contents, a formula, a dropdown, a date or a footnote. Its last button has the word
+  count, the fonts, and the Markdown to see, copy or download.
+- **Tables**: the handle over a column and the one beside a row add, align and delete; Tab goes on, and past the last
+  cell adds a row.
+- **The grip beside a block** drags it, or lists what it can turn into.
+- **Typing Markdown** formats as you go: `# `, `- `, `1. `, `[] `, `> `, ` ``` `, `**bold**`, `` `code` ``, `$x$`, `---`.
+  Pasted Markdown and pasted web pages become blocks.
+- Code is coloured, Mermaid diagrams and TeX formulas are drawn until you edit them. A picture on another web site
+  loads only when you ask; the server reads it, so the site sees neither your address nor your cookies.
+- Everyone's edits and carets are live, agents' too. Others' edits around yours leave
+  your caret and your undo history alone.
+
+| Keys | |
+| --- | --- |
+| ⌥⌘1 to ⌥⌘4, ⌥⌘0 | Title, headings, body |
+| ⌘B ⌘I ⌘U ⌘E ⇧⌘X ⇧⌘H | Bold, italic, underline, code, strikethrough, highlight |
+| ⇧⌘8 ⇧⌘7 ⇧⌘9 | Bulleted, numbered, checklist |
+| ⌘K, ⌥⌘M | Link, comment (with words selected) |
+| ⌥↑ ⌥↓ | Move the block |
+| ⌘↩ | Tick the task; leave the code block |
+
+## The Markdown
+
+GitHub's Markdown, with what it has no signs for written so any reader still shows something sensible. Agents may write
+all of it.
+
+| What | Written |
+| --- | --- |
+| Suggested addition, removal | `{++added++}`, `{--removed--}` (CriticMarkup) |
+| Date | `[Dec 25, 2026](#date=2026-12-25)` |
+| Dropdown | `[In progress](#select "To do \| In progress \| Done")` |
+| Toggle | `<details><summary>Title</summary>` … `</details>` |
+| Text colour, highlight | `<span style="color: #d44c47">`, `<mark>`, `<mark style="background-color: …">` |
+| Underline, super- and subscript | `<u>`, `<sup>`, `<sub>` |
+| Alignment | `<div align="center">` around the block |
+| Table of contents | `[TOC]` |
+| Picture with a width; video | `![words\|400](path)`; the same with a video's address |
+| Formula | `$x$`, `$$` on lines of its own |
+| Footnote | `[^1]` and `[^1]: …` |
+
+Only what you change is written anew: a `*` bullet, a padded table or an odd escape elsewhere stays as it was. HTML the
+editor has no look for is kept, and shown as source.
+
+## Working on it
+
+`npm run check` and `npm test`; `npm run test:browser` runs the page tests in Chromium (`sh test/browser.sh <file>` one of
+them), `sh test/browser.sh drive` opens a page to drive by hand (`test/page/drive.ts`). `ROUNDS=4000 npm test` looks
+longer for a document that reads otherwise than it was written.
+
+- `markdown/`: a document and its Markdown, both ways, without loss.
+- `editor/`: the editor over the live text (ProseMirror), its commands and keys.
+- `ui/`: what stands around the page, and the looks of code, pictures, dates.
+- `server.ts`: pictures on other web sites.
+
+Pi reports in the page's console that the document kind is drawn twice: this plugin and the built-in one both register
+it, and the first by name wins.

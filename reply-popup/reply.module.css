@@ -1,0 +1,96 @@
+/* The reply's popup, the Reply beside selected words, and the reply's chip. Elanor's tokens only. */
+
+::highlight(yren-reply-popup) {
+	background-color: color-mix(in srgb, var(--semantic-color-background-fill-primary-information) 60%, transparent);
+}
+
+.floating {
+	position: fixed;
+	box-sizing: border-box;
+	background: var(--semantic-color-background-surface);
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-edge);
+	box-shadow: var(--semantic-shadow-popup);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+.bar {
+	border-radius: 10px;
+	padding: 2px;
+}
+
+.card {
+	inline-size: min(20rem, calc(100vw - 16px));
+	border-radius: 14px;
+	padding: 10px;
+}
+
+.quote {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	border-inline-start: 2px solid var(--semantic-color-border-primary);
+	margin-inline-start: 4px;
+	padding-inline-start: 10px;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	overflow-wrap: anywhere;
+	white-space: pre-line;
+}
+
+.whole {
+	display: block;
+	max-block-size: 12rem;
+	overflow-y: auto;
+}
+
+.said {
+	max-block-size: 12rem;
+	margin-block-start: 8px;
+	padding-inline: 4px;
+	overflow-y: auto;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+.row {
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	margin-block-start: 8px;
+}
+
+.field {
+	flex: 1;
+	min-inline-size: 0;
+	max-block-size: 9rem;
+	margin: 0;
+	padding: 4px;
+	border: 0;
+	outline: 0;
+	resize: none;
+	background: none;
+	color: inherit;
+	font: inherit;
+}
+
+.field::placeholder {
+	color: var(--semantic-color-text-secondary);
+}
+
+.draft {
+	max-inline-size: min(16rem, 100%);
+	cursor: pointer;
+}
+
+.open {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}

@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "yren.doc-editor",
+	"version": "0.1.0",
+	"title": "Document editor",
+	"description": "Documents edited as they read: headings, bold, lists, tables, pictures and suggestions show formatted while you type, and the document stays the Markdown text agents read and write.",
+	"icon": "description",
+	"requires": ["pi.markdown-documents"]
+}

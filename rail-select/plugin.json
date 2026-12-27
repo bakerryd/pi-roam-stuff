@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "yren.rail-select",
+	"version": "0.3.0",
+	"title": "Select in sidebar",
+	"description": "Drag sessions and projects in the coding sidebar into another project or onto Archive, or press Edit to select several and archive or move them together."
+}
