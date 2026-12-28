@@ -1,10 +1,12 @@
 // The plugin's web facet: the document kind's page entry, drawn by this editor. The view keeps the built-in one's id,
-// so tabs and addresses made with it open here.
+// so tabs and addresses made with it open here. Also the tab of every pane, for a document's Rename….
 
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { DocumentKind, DocumentView } from "@earendil-works/pi-roam/v1/markdown-documents";
-import { DraftIcon, thingPage } from "@earendil-works/pi-roam/v1/web";
+import { Components, componentOf, DraftIcon, thingPage } from "@earendil-works/pi-roam/v1/web";
+import { PaneTab } from "@earendil-works/pi-roam/v1/web/layout";
 import { messages } from "./messages.ts";
+import { DocumentTab } from "./ui/document-tab.tsx";
 import { DOCUMENT_READ, DocumentScreen } from "./ui/document-view.tsx";
 
 export default defineFacet((_host, self) => {
@@ -23,5 +25,6 @@ export default defineFacet((_host, self) => {
 			},
 		],
 	});
+	self.contribute(Components, [componentOf(PaneTab, DocumentTab, { replaces: true })]);
 	self.contribute(Translations, messages.translations);
 });

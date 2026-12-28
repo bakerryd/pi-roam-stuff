@@ -1,0 +1,200 @@
+/* A tab as Pi's own looks (its layout plugin's `tab-bar.module.css`), under whichever band draws it: the band gives
+   `--tab-line`, `--tab-edge` and `--tab-height`. */
+
+/* A tab is at least 60 px wide and grows with its title up to six control heights (15rem: about 25 characters), then
+   cuts it with an ellipsis; Elanor has no width token for a tab. The whole tab is a control to the host
+   (`--app-region`), its dot too, not only its button: in the row the band around it drags the window. */
+.tab {
+	--app-region: no-drag;
+	align-items: center;
+	block-size: var(--tab-height);
+	color: var(--semantic-color-text-secondary);
+	display: inline-flex;
+	flex: none;
+	max-inline-size: calc(6 * var(--semantic-dimension-size-large));
+	min-inline-size: 60px;
+	position: relative;
+	touch-action: none;
+	transition: color var(--semantic-transition-feedback);
+}
+
+@media (hover: hover) {
+	.tab:hover:not([data-active]) {
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+.tab[data-active] {
+	background: var(--semantic-color-background-canvas);
+}
+
+/* The group divider marks the start, so adjacent tabs share a single vertical line. */
+.tab::before {
+	border-block-start: var(--tab-line) solid var(--tab-edge);
+	border-inline-end: var(--tab-line) solid var(--tab-edge);
+	content: "";
+	inset: 0;
+	pointer-events: none;
+	position: absolute;
+}
+
+[data-pane-tabs][data-focused] .tab[data-active] {
+	color: var(--semantic-color-text-primary);
+}
+
+:where([data-pane-tabs][data-focused]) .tab[data-active]::before {
+	border-block-start-color: var(--semantic-color-background-fill-selected);
+}
+
+/* Elanor's tab as the tab's press area: its icon and title, no underline, the tab's colour. The first tab's content
+   (its icon, else its title) starts where the pane's view does (`--pane-inset`, pane-splits.module.css), and every tab
+   keeps the same start; a tab without a dot or × keeps the same room at its end. */
+.tabButton {
+	align-items: center;
+	align-self: stretch;
+	color: inherit;
+	cursor: pointer;
+	display: flex;
+	font: var(--semantic-typography-ui-secondary);
+	gap: var(--semantic-dimension-space-gap-small);
+	/* Elanor's focused tab steps out by a margin; this one keeps its place. */
+	margin-inline: 0;
+	min-inline-size: 0;
+	padding-block: 0;
+	padding-inline: var(--pane-inset) var(--semantic-dimension-space-padding-x-small);
+}
+
+.tabButton:last-child {
+	padding-inline-end: var(--pane-inset);
+}
+
+.tabButton::after {
+	content: none;
+}
+
+/* The ring goes round the whole tab, its × too, inside it (the scroller would clip one drawn outside) and inside the
+   frame of the tab in use, which is painted over the tab's own outline. */
+.tab:has(> .tabButton:focus-visible) > .tabButton {
+	outline: none;
+}
+
+.tab:has(> .tabButton:focus-visible) {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+	outline-offset: calc(-1 * (var(--semantic-dimension-border-width-focus-ring) + var(--tab-line)));
+}
+
+.icon {
+	color: var(--semantic-color-icon-secondary);
+	display: inline-flex;
+	flex: none;
+}
+
+.icon svg {
+	block-size: var(--semantic-dimension-size-x-small);
+	inline-size: var(--semantic-dimension-size-x-small);
+}
+
+[data-pane-tabs][data-focused] .tab[data-active] .icon {
+	color: var(--semantic-color-icon-primary);
+}
+
+.title {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A pending tab (a preview the next one replaces): its title in italics until the person keeps it. */
+.tab[data-pane-pending] .title {
+	font-style: italic;
+}
+
+/* "New" in a tab whose pane is new to the person, for assistive technology only: its dot is decorative. */
+.unseenLabel {
+	block-size: 1px;
+	clip-path: inset(50%);
+	inline-size: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+}
+
+/* A new pane's dot. */
+.unseen {
+	background: var(--semantic-color-icon-information);
+	block-size: var(--semantic-dimension-size-xx-small);
+	border-radius: var(--semantic-dimension-radius-full);
+	flex: none;
+	inline-size: var(--semantic-dimension-size-xx-small);
+}
+
+/* The tab's end: its dot and its ×, side by side on touch; a tab with a dot and no × keeps the title's room after
+   it. */
+.trail {
+	align-items: center;
+	display: flex;
+	flex: none;
+	gap: var(--semantic-dimension-space-gap-small);
+	margin-inline-end: var(--semantic-dimension-space-padding-x-small);
+}
+
+.trail:not(:has(.close)) {
+	margin-inline-end: var(--pane-inset);
+}
+
+.close {
+	color: inherit;
+	flex: none;
+}
+
+/* Where a pointer can hover, the dot and the × share one place, as an editor's mark of a changed file: a tab with a
+   dot shows it until hovered or focused, a tab without one its × on the tab in use only; a hidden × takes no press,
+   and its place stays, so nothing moves. */
+@media (hover: hover) {
+	.trail {
+		display: grid;
+		place-items: center;
+	}
+
+	.trail > * {
+		grid-area: 1 / 1;
+	}
+
+	.tab:not(:hover, :focus-within):is(:not([data-active]), :has(.unseen)) .close {
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.tab:is(:hover, :focus-within) .trail:has(.close) > .unseen {
+		opacity: 0;
+	}
+}
+
+/* Forced colours drop the fills, so keep the top line only on the tab in use. */
+@media (forced-colors: active) {
+	.tab:not([data-active])::before {
+		border-block-start: 0;
+	}
+
+	.tab[data-active]::before,
+	.unseen {
+		forced-color-adjust: none;
+	}
+
+	.unseen {
+		background: CanvasText;
+	}
+
+	[data-pane-tabs]:not([data-focused]) .tab[data-active]::before {
+		border-color: CanvasText;
+	}
+
+	[data-pane-tabs][data-focused] .tab[data-active]::before {
+		border-color: Highlight;
+	}
+
+	.tab:has(> .tabButton:focus-visible) {
+		outline-color: Highlight;
+	}
+}

@@ -18,6 +18,8 @@ there already opens in it. Turn the plugin off, and the built-in view is back; n
   count, the fonts, and the Markdown to see, copy or download.
 - **Tables**: the handle over a column and the one beside a row add, align and delete; Tab goes on, and past the last
   cell adds a row.
+- **Right-click a document's tab** to rename it, if you may; its name is selected to type over. Enter saves, Escape leaves
+  it as it was.
 - **The grip beside a block** drags it, or lists what it can turn into.
 - **Typing Markdown** formats as you go: `# `, `- `, `1. `, `[] `, `> `, ` ``` `, `**bold**`, `` `code` ``, `$x$`, `---`.
   Pasted Markdown and pasted web pages become blocks.
@@ -67,6 +69,8 @@ longer for a document that reads otherwise than it was written.
 - `markdown/`: a document and its Markdown, both ways, without loss.
 - `editor/`: the editor over the live text (ProseMirror), its commands and keys.
 - `ui/`: what stands around the page, and the looks of code, pictures, dates.
+- `ui/document-tab.tsx`: the tab, for Rename…. It takes the place of Pi's own (`PaneTab`) in every pane layout and is drawn
+  the same, as a replacement can't show the one it replaces: follow changes of Pi's `plugins/layout/tab-bar.tsx`.
 - `server.ts`: pictures on other web sites.
 
 Pi reports in the page's console that the document kind is drawn twice: this plugin and the built-in one both register

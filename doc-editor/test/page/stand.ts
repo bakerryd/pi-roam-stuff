@@ -138,13 +138,14 @@ export class Stand {
 		y: number,
 		clickCount = 1,
 		down = false,
+		button: "left" | "right" = "left",
 	): Promise<void> {
 		await this.page.browser.call("Input.dispatchMouseEvent", {
 			type,
 			x,
 			y,
-			button: type === "mouseMoved" && !down ? "none" : "left",
-			buttons: down || type === "mousePressed" ? 1 : 0,
+			button: type === "mouseMoved" && !down ? "none" : button,
+			buttons: down || type === "mousePressed" ? (button === "left" ? 1 : 2) : 0,
 			clickCount,
 		});
 	}
@@ -168,6 +169,14 @@ export class Stand {
 	async click(selector: string, count = 1): Promise<void> {
 		const { x, y, width, height } = await this.box(selector);
 		await this.clickAt(x + width / 2, y + height / 2, count);
+	}
+
+	/** Opens `selector`'s menu with the right button. */
+	async rightClick(selector: string): Promise<void> {
+		const { x, y, width, height } = await this.box(selector);
+		await this.mouse("mouseMoved", x + width / 2, y + height / 2);
+		await this.mouse("mousePressed", x + width / 2, y + height / 2, 1, false, "right");
+		await this.mouse("mouseReleased", x + width / 2, y + height / 2, 1, false, "right");
 	}
 
 	/** Selects `text`, the first there, with the mouse. */

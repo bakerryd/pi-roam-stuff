@@ -7,6 +7,7 @@ export const messages = docEditorPlugin.messages({
 	en: {
 		kindTitle: "Document",
 		view: "Document",
+		rename: "Rename…",
 		document: "Document text",
 		source: "Markdown",
 		startWriting: "Start writing, or paste some Markdown",
