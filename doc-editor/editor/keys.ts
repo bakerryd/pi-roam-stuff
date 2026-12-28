@@ -156,6 +156,8 @@ export function keys(actions: KeyActions): Plugin[] {
 		"Alt-Mod-0": setLineStyle("body"),
 	};
 	for (const level of [1, 2, 3, 4] as const) own[`Alt-Mod-${level}`] = setLineStyle(level);
+	// A heading by its number of `#`. Control on a Mac too: ⇧⌘3 to ⇧⌘5 are its screenshots.
+	for (const level of [1, 2, 3, 4, 5, 6] as const) own[`Ctrl-Shift-${level}`] = setLineStyle(level);
 	return [keymap(own), keymap(baseKeymap)];
 }
 

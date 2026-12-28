@@ -29,6 +29,7 @@ there already opens in it. Turn the plugin off, and the built-in view is back; n
 | Keys | |
 | --- | --- |
 | ⌥⌘1 to ⌥⌘4, ⌥⌘0 | Title, headings, body |
+| ⌃⇧1 to ⌃⇧6 (Ctrl+Shift, on a Mac too) | A heading of that level, `#` to `######` |
 | ⌘B ⌘I ⌘U ⌘E ⇧⌘X ⇧⌘H | Bold, italic, underline, code, strikethrough, highlight |
 | ⇧⌘8 ⇧⌘7 ⇧⌘9 | Bulleted, numbered, checklist |
 | ⌘K, ⌥⌘M | Link, comment (with words selected) |

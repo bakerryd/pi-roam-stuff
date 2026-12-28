@@ -60,6 +60,17 @@ it("formats what is selected from the bar over it", async () => {
 	await reads("## One [**two**](https://example.com) three\n");
 });
 
+it("makes a line a heading of the level pressed with Ctrl+Shift", async () => {
+	await s.show("One *two* three\n");
+	await s.select("One");
+	for (const level of [1, 2, 3, 4, 5, 6]) {
+		await s.key(`Ctrl-Shift-${level}`);
+		await reads(`${"#".repeat(level)} One *two* three\n`);
+	}
+	await s.key("Alt-Mod-0");
+	await reads("One *two* three\n");
+});
+
 it("puts in tables, and more rows and columns", async () => {
 	await s.show("");
 	await s.click(".doc");

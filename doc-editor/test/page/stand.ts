@@ -110,7 +110,8 @@ export class Stand {
 		const key = parts.pop()!;
 		let modifiers = 0;
 		for (const part of parts)
-			modifiers |= part === "Alt" ? 1 : part === "Shift" ? 8 : part === "Mod" ? (APPLE ? 4 : 2) : 0;
+			modifiers |=
+				part === "Alt" ? 1 : part === "Shift" ? 8 : part === "Mod" ? (APPLE ? 4 : 2) : part === "Ctrl" ? 2 : 0;
 		const code =
 			CODES[key] ??
 			(/^[a-z]$/i.test(key)
@@ -118,7 +119,9 @@ export class Stand {
 				: /^\d$/.test(key)
 					? [`Digit${key}`, key.charCodeAt(0)]
 					: [key, 0]);
-		const base = { key, code: code[0], windowsVirtualKeyCode: code[1], modifiers };
+		// With Shift a digit's key is its sign, as a US keyboard has it.
+		const pressed = modifiers & 8 && /^\d$/.test(key) ? ")!@#$%^&*("[Number(key)]! : key;
+		const base = { key: pressed, code: code[0], windowsVirtualKeyCode: code[1], modifiers };
 		const text = key === "Enter" ? "\r" : undefined;
 		await this.page.browser.call("Input.dispatchKeyEvent", {
 			type: text === undefined ? "rawKeyDown" : "keyDown",
