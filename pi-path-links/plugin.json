@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "yren.pathlinks",
+	"version": "1.0.0",
+	"title": "Pi Path Links",
+	"description": "Check a file or folder and format its shortcut for Pi Roam chat or a session document.",
+	"icon": "link",
+	"requires": ["pi.harness", "pi.files"]
+}
