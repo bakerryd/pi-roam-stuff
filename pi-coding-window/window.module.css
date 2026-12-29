@@ -1,0 +1,245 @@
+/* Give the tab row the whole start screen, not the centered field's padded drop area.
+ * Only reset host spacing when our window is present. The anchors are Coding's data
+ * attributes, not generated class names. A normal session and an embedded draft are untouched. */
+:is([data-coding-start], [data-coding-project]):has(.window) {
+	padding-block-start: 0;
+	padding-inline: 0;
+	margin-inline: 0;
+	overflow: hidden;
+	gap: 0;
+}
+
+:is([data-coding-start], [data-coding-project]) > :has(> .window) {
+	flex: 1;
+	min-block-size: 0;
+	padding: 0;
+	margin: 0;
+	overflow: hidden;
+}
+
+/* The hosted project's inset and the account bar's spacer are outside the start screen. */
+[data-coding-title-row] + :has(> [data-coding-hosted] [data-coding-project] .window) {
+	padding-block-start: 0;
+}
+
+[data-coding-title-row]:has(+ * .window [data-title-row]) {
+	display: none;
+}
+
+.window {
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	min-block-size: 0;
+}
+
+.body {
+	flex: 1;
+	min-block-size: 0;
+	block-size: 100%;
+	overflow: auto;
+}
+
+.menu {
+	max-inline-size: min(calc(var(--semantic-dimension-size-max-width-popover) / 2), var(--available-width));
+}
+
+/* Keep the start controls and column aligned with the Coding composer (Pi Roam 1.10.0). */
+@media not ((pointer: coarse) and (not (any-pointer: fine))) {
+	.body {
+		--start-to-field-middle: calc(
+			var(--semantic-dimension-space-padding-medium) +
+			52px +
+			3 *
+			var(--semantic-dimension-space-gap-small) +
+			var(--semantic-dimension-space-gap-large) +
+			var(--semantic-dimension-space-padding-small) +
+			5.25rem
+		);
+
+		/* Never closer to the bar than a wide gap: a short window keeps the mark clear of it. */
+		padding-block-start: max(var(--semantic-dimension-space-padding-xxx-large), 40cqb - var(--start-to-field-middle));
+	}
+}
+
+/*
+ * The start at a place: what to do, the composer of a session not made yet, what it starts with under it. It stands in
+ * the conversation's column (the transcript's `TranscriptColumn`), so its composer stands where a session's does. Its
+ * parts 8px apart: the sentence (the head's last line) stands close to the composer it configures, 14px from the
+ * field with the composer's own 6px.
+ */
+.startComposer {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding-block: var(--semantic-dimension-space-padding-medium);
+}
+
+/* The mark, the question and the pickers' row, centred over the composer. */
+.startHead {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	text-align: center;
+}
+
+.quiet {
+	color: var(--semantic-color-text-secondary);
+}
+
+/* The start screen's lines where the reader's role makes no session (start-composer.tsx `NoStart`): readable widths. */
+.startWhy {
+	margin: 0;
+	max-inline-size: 32rem;
+}
+
+/*
+ * The first-login ask once a send found no model: a card, as Home's boxes; gone while it draws nothing. Its edges are
+ * the field's: it hangs out of the column with the field, by the length the column gives
+ * (`--transcript-composer-hang-inset`).
+ */
+.startLogin {
+	margin-inline: calc(-1 * var(--transcript-composer-hang-inset, 0px));
+	padding: var(--semantic-dimension-space-padding-large);
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+}
+
+.startLogin:empty {
+	display: none;
+}
+
+/*
+ * The start screen's sentence under the question, "Work in <folder on machine>" or "Work on <place> in <folder on
+ * machine>" (`start-where.tsx`): centred, in the secondary type, its words quiet and its pickers in the text colour.
+ * Too narrow for one line, it wraps between its parts (each a no-wrap group), the place's name truncating past 16rem,
+ * the machine › folder past the row.
+ */
+.startPlaces {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	/* Its parts apart as a part's words are from its picker (`.startPart`'s gap): the pickers' ⌄ and the buttons' own
+	 * padding already stand between them. */
+	column-gap: var(--semantic-dimension-space-gap-xx-small);
+	row-gap: var(--semantic-dimension-space-gap-xx-small);
+	inline-size: 100%;
+	min-inline-size: 0;
+	/* Set apart from the question above it (32px with the head's gap), closer to the composer it configures. */
+	margin-block-start: var(--semantic-dimension-space-gap-large);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.startPart {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+
+.startWords {
+	flex: none;
+	white-space: nowrap;
+}
+
+.startPart > :not(.startWords) {
+	min-inline-size: 0;
+}
+
+/* The pickers (Where, and the sessions plugin's folder pill or its read-only words) read as the sentence's emphasised
+ * words: its type in the emphasis weight, with a slim ghost padding. */
+.startPart :is(.whereTrigger, [data-sessions-location], [data-sessions-location-words]) {
+	padding-inline: var(--semantic-dimension-space-padding-xx-small);
+	font: inherit;
+	font-weight: var(--semantic-font-weight-ui-emphasis);
+}
+
+/* Their ⌄ quiet, as the sentence's words. */
+.startPart :is(.whereTrigger, [data-sessions-location]) > :last-child {
+	color: var(--semantic-color-icon-secondary);
+}
+
+/*
+ * Where's icons (the place's folder, its ⌄) at the sentence's type, as the folder pill's (its phrase look sizes its
+ * own, `location-picker.module.css`): 1.2em, not Elanor's 20px, which stood larger than the words and below their
+ * middle. Elanor's Button has no icon-size knob: this reads its icon slots, the button's `aria-hidden` children (a
+ * change of its markup needs one here too).
+ */
+.startPart .whereTrigger > [aria-hidden="true"] {
+	inline-size: 1.2em;
+	block-size: 1.2em;
+}
+
+/* The folder pill's "at" between the folder and the machine: a joining word, quiet as the sentence's own. */
+.startPart [data-sessions-location-joiner] {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+/* The Where trigger in the model picker's text colour (a picker, not a link), its name truncating. */
+.startPlaces .whereTrigger {
+	min-inline-size: 0;
+	max-inline-size: min(16rem, 100%);
+	color: var(--semantic-color-text-primary);
+}
+
+/* Where read only (the commands plugin off): its icon at the sentence's type, as the trigger's. */
+.whereRead {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	min-inline-size: 0;
+	color: var(--semantic-color-text-primary);
+	font-weight: var(--semantic-font-weight-ui-emphasis);
+}
+
+.whereRead > svg {
+	flex: none;
+	inline-size: 1.2em;
+	block-size: 1.2em;
+}
+
+/* The location's words as Where's own (no project): the trigger's padding and colour, not the words' own. */
+.startPart .whereTrigger [data-sessions-location-words] {
+	padding-inline: 0;
+	color: inherit;
+}
+
+/* "without a project at build-box": "at" quiet as the sentence's words. */
+.startJoiner {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+/* "Change folder" beside a project at its default folder: quiet, smaller than the sentence's pickers. */
+.startChangeFolder {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.startPlaces .startChangeFolder > [aria-hidden="true"] {
+	inline-size: 1.2em;
+	block-size: 1.2em;
+}
+
+/* The sentence's ×: quiet, as its words; overhanging the line (its 24px less 8px, under the words' line height), so
+ * the line is the words' with it or without it and the field below never moves; drawn into the line by the room around
+ * its glyph, so it stands as far from the last part as the parts from each other. */
+.startReset {
+	flex: none;
+	margin-block: calc(-1 * var(--semantic-dimension-space-padding-x-small));
+	margin-inline-start: calc(-1 * var(--semantic-dimension-space-padding-x-small));
+	color: var(--semantic-color-icon-secondary);
+}
+
+/* Only the name gives way (its icons hang into the button's padding: nothing is clipped). */
+.whereName {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

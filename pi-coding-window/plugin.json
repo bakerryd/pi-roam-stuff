@@ -1,0 +1,16 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "idp.pi-coding-window",
+	"title": "Pi Coding Window",
+	"version": "0.1.0",
+	"description": "Show the Chat tab and add-view menu in New Session and project folders before the first message.",
+	"requires": [
+		"pi.coding",
+		"pi.layout",
+		"pi.sessions",
+		"pi.transcript",
+		"pi.providers",
+		"pi.environments",
+		"pi.commands"
+	]
+}
