@@ -23,8 +23,10 @@ import {
 	Painter,
 	type Placeholders,
 	placeholders,
+	subtitles,
 	uploads,
 } from "./decorations.ts";
+import { folding } from "./folding.ts";
 import { footnotes } from "./footnotes.ts";
 import { type KeyActions, keys } from "./keys.ts";
 import { NodePortals, type NodeProps, type Placed, ReactNodeView } from "./node-view.ts";
@@ -89,6 +91,8 @@ export class DocEditor {
 				upkeep,
 				placeholders(words.placeholders),
 				footnotes,
+				folding,
+				subtitles.plugin,
 				comments.plugin,
 				kept.plugin,
 				colours,
@@ -140,6 +144,7 @@ export class DocEditor {
 		});
 		view = this.view;
 		this.#ends.push(this.binding.attach(this.view));
+		this.#showSubtitles();
 		session.listen({
 			changes: () => {
 				this.binding.outside();
@@ -230,6 +235,8 @@ export class DocEditor {
 			this.binding.edited(state.doc);
 			typed();
 		}
+		// Once the binding has the source of the document as it is now.
+		if (state.doc !== before.doc) queueMicrotask(() => this.#showSubtitles());
 		if (state.doc !== before.doc || !state.selection.eq(before.selection)) {
 			for (const toggle of this.#toggles) toggle.reveal(this.view);
 			if (this.view.hasFocus()) {
@@ -242,6 +249,22 @@ export class DocEditor {
 
 	#tell(): void {
 		for (const changed of this.#followers) changed();
+	}
+
+	/** Marks the lines that are subtitles, where they aren't marked so already. */
+	#showSubtitles(): void {
+		if (this.view.isDestroyed) return;
+		const now = this.binding.subtitles;
+		const marked = subtitles.key.getState(this.view.state)!.find();
+		if (
+			now.length === marked.length &&
+			now.every(({ from, to }, index) => from === marked[index]!.from && to === marked[index]!.to)
+		)
+			return;
+		subtitles.show(
+			this.view,
+			now.map(({ from, to }) => Decoration.node(from, to, { class: "doc-subtitle" })),
+		);
 	}
 
 	/** A press: a link opens with the platform's key (or while viewing), a note's number goes to its note. */

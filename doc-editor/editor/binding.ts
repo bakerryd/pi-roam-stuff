@@ -14,7 +14,7 @@ import { type Change, changed, rebased, wordChangesBetween } from "../markdown/d
 import { type Definitions, parseMarkdown } from "../markdown/parse.ts";
 import { schema } from "../markdown/schema.ts";
 import { Writer } from "../markdown/serialize.ts";
-import { type Pieces, SourceMap } from "../markdown/source.ts";
+import { type Pieces, SourceMap, sizeOf } from "../markdown/source.ts";
 import { applied, read, rebound, written } from "../markdown/update.ts";
 import { type ReadText, readText } from "./line-breaks.ts";
 
@@ -78,6 +78,32 @@ export class Binding {
 	get map(): SourceMap {
 		this.#map ??= new SourceMap(this.#source);
 		return this.#map;
+	}
+
+	/**
+	 * The lines that are a title's subtitle: a paragraph right under a `#` heading, without the empty line that would
+	 * part them. Only the Markdown says so.
+	 */
+	get subtitles(): readonly { readonly from: number; readonly to: number }[] {
+		const { pieces, gaps } = this.#source;
+		const found: { from: number; to: number }[] = [];
+		let from = 0;
+		pieces.forEach(({ nodes }, index) => {
+			const to = from + sizeOf(nodes);
+			const title = pieces[index - 1]?.nodes.at(-1);
+			if (
+				title?.type === schema.nodes.heading &&
+				title.attrs.level === 1 &&
+				title.attrs.markup === "#" &&
+				nodes.length === 1 &&
+				nodes[0]!.type === schema.nodes.paragraph &&
+				nodes[0]!.content.size > 0 &&
+				gaps[index]!.split("\n").length === 2
+			)
+				found.push({ from, to });
+			from = to;
+		});
+		return found;
 	}
 
 	/** Position `pm` of the document as an offset of the live text (`SourceMap.toSource`). */

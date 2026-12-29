@@ -254,10 +254,10 @@ export function scrollerOf(element: HTMLElement): HTMLElement {
 
 /** A style's name, and its size as the style menu shows it: beside each other, not what a screen measures. */
 export const STYLES = [
-	{ style: 1, name: "title", size: 26, keys: "Alt-Mod-1" },
-	{ style: 2, name: "heading1", size: 18, keys: "Alt-Mod-2" },
-	{ style: 3, name: "heading2", size: 14, keys: "Alt-Mod-3" },
-	{ style: 4, name: "heading3", size: 12, keys: "Alt-Mod-4" },
+	{ style: 1, name: "title", size: 30, keys: "Alt-Mod-1" },
+	{ style: 2, name: "heading1", size: 24, keys: "Alt-Mod-2" },
+	{ style: 3, name: "heading2", size: 20, keys: "Alt-Mod-3" },
+	{ style: 4, name: "heading3", size: 20, keys: "Alt-Mod-4" },
 	{ style: "body", name: "body", size: 11, keys: "Alt-Mod-0" },
 ] as const;
 
@@ -329,7 +329,7 @@ function Formats({
 				trigger={
 					<span className={styles.styleShown}>
 						{style === undefined ? t(smaller ? "heading3" : "style") : t(style.name)}
-						<span className={styles.size}>{style?.size ?? (smaller ? 11 : "")}</span>
+						<span className={styles.size}>{style?.size ?? (smaller ? 14 : "")}</span>
 					</span>
 				}
 			/>

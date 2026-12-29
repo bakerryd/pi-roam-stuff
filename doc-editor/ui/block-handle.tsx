@@ -69,8 +69,9 @@ function placeAt({ view }: DocEditor, y: number, frame: HTMLElement): Place | un
 	const box = dom.getBoundingClientRect();
 	const outer = frame.getBoundingClientRect();
 	const first = firstLine(view, pos, box);
-	const item = node.type === N.list_item;
-	return { pos, top: first - outer.top - 12, left: box.left - outer.left - (item ? 44 : 28) };
+	// An item's sign stands before its words, a subchapter's square too.
+	const signed = node.type === N.list_item || (node.type === N.heading && node.attrs.level === 3);
+	return { pos, top: first - outer.top - 12, left: box.left - outer.left - (signed ? 44 : 28) };
 }
 
 /** The middle of the first line of the block at `pos`. */

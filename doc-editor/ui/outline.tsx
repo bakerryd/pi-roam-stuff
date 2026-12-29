@@ -4,6 +4,7 @@
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { EditorState } from "prosemirror-state";
 import { useEffect, useState } from "react";
+import { foldingOf } from "../editor/folding.ts";
 import { messages } from "../messages.ts";
 import styles from "./doc.module.css";
 import { useEditor, useEditorValue } from "./editor-state.ts";
@@ -93,10 +94,14 @@ export function Outline() {
 	);
 }
 
-/** The index of the last heading above the reader's place, followed as the page scrolls. */
+const foldsOf = (state: EditorState) => foldingOf(state).folded.size;
+
+/** The index of the last heading above the reader's place, followed as the page scrolls and its sections fold. */
 function useReading(headings: Headings): number {
 	const editor = useEditor();
+	const folds = useEditorValue(editor, foldsOf);
 	const [reading, setReading] = useState(0);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a section folded or opened moves the headings after it.
 	useEffect(() => {
 		const { view } = editor;
 		const scroller = scrollerOf(view.dom);
@@ -108,7 +113,9 @@ function useReading(headings: Headings): number {
 			let last = 0;
 			headings.forEach(({ pos }, index) => {
 				const dom = view.nodeDOM(pos);
-				if (dom instanceof HTMLElement && dom.getBoundingClientRect().top <= line) last = index;
+				// One folded away under another is nowhere on the page.
+				if (!(dom instanceof HTMLElement) || dom.getClientRects().length === 0) return;
+				if (dom.getBoundingClientRect().top <= line) last = index;
 			});
 			setReading(last);
 		};
@@ -121,6 +128,6 @@ function useReading(headings: Headings): number {
 			scroller.removeEventListener("scroll", soon);
 			if (frame !== undefined) cancelAnimationFrame(frame);
 		};
-	}, [editor, headings]);
+	}, [editor, headings, folds]);
 	return reading;
 }

@@ -1,6 +1,7 @@
 // What the editor draws over the document that isn't in it: others' carets and selections, the words comments are
-// about, the selection while a form has the focus, code's colours, files on their way, and the words an empty line
-// shows. Each is a set of its own, given whole by a transaction's meta and carried along by every edit until then.
+// about, the selection while a form has the focus, code's colours, files on their way, which lines are subtitles, and
+// the words an empty line shows. Each is a set of its own, given whole by a transaction's meta and carried along by
+// every edit until then.
 
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -45,6 +46,7 @@ class Layer {
 export const carets = new Layer("doc-editor-carets");
 export const comments = new Layer("doc-editor-comments");
 export const kept = new Layer("doc-editor-kept-selection");
+export const subtitles = new Layer("doc-editor-subtitles");
 
 /** How many colours carets take: the design tokens' message senders'. */
 export const CARET_COLOURS = 6;

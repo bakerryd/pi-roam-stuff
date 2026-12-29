@@ -1,17 +1,21 @@
 // More about the document, at the end of the foot's bar: its words and characters (the selected ones while some are),
-// the fonts it shows in, and its Markdown: shown, copied, downloaded as the `.md` it is.
+// the fonts it shows in, its sections folded or opened all at once, and its Markdown: shown, copied, downloaded as the
+// `.md` it is.
 
 import { useMessages, usePageSlot } from "@earendil-works/pi-roam/v1/web";
-import type { EditorState } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import { type ReactNode, useMemo, useState } from "react";
+import { foldAll, unfoldAll } from "../editor/folding.ts";
 import { messages } from "../messages.ts";
 import styles from "./doc.module.css";
 import { sameFields, useEditor, useEditorValue } from "./editor-state.ts";
 import {
 	CheckIcon,
 	ChevronRightIcon,
+	CollapseIcon,
 	CopyIcon,
 	DownloadIcon,
+	ExpandIcon,
 	FontsIcon,
 	type Icon,
 	LeftIcon,
@@ -19,7 +23,7 @@ import {
 	MoreIcon,
 } from "./icons.tsx";
 import { ALL, type Fonts, FontsSlot } from "./preferences.ts";
-import { keepFocus, ToolPanel } from "./tools.tsx";
+import { keepFocus, keysText, ToolPanel } from "./tools.tsx";
 
 export type MoreProps = {
 	/** The document's name, for the file it downloads as. */
@@ -89,6 +93,7 @@ function Pages({
 				name="fonts"
 				onPress={() => setPage("fonts")}
 			/>
+			<Folds close={close} />
 			<span className={styles.rule} />
 			<Row
 				icon={MarkdownIcon}
@@ -115,6 +120,35 @@ function Pages({
 				}}
 			/>
 		</div>
+	);
+}
+
+const foldsNow = (state: EditorState) => ({ open: foldAll(state), folded: unfoldAll(state) });
+
+/** What folds every section away under its heading, and what opens them all: each while there is something to do. */
+function Folds({ close }: { readonly close: () => void }) {
+	const { t } = useMessages(messages);
+	const editor = useEditor();
+	const { open, folded } = useEditorValue(editor, foldsNow, sameFields);
+	const run = (command: Command) => () => {
+		command(editor.state, editor.view.dispatch);
+		close();
+	};
+	// No key reaches a text that isn't edited.
+	const keyed = editor.mode !== "viewing";
+	return (
+		<>
+			{open ? <Row icon={CollapseIcon} label={t("collapseAll")} name="collapse-all" onPress={run(foldAll)} /> : null}
+			{folded ? (
+				<Row
+					end={keyed ? <span className={styles.muted}>{keysText("Shift-Mod-E")}</span> : undefined}
+					icon={ExpandIcon}
+					label={t("expandAll")}
+					name="expand-all"
+					onPress={run(unfoldAll)}
+				/>
+			) : null}
+		</>
 	);
 }
 

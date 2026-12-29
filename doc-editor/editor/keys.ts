@@ -30,6 +30,7 @@ import {
 	splitItem,
 	toggleList,
 } from "./blocks.ts";
+import { openAtEnd, pastFolded, unfoldAll } from "./folding.ts";
 import { isInTable, nextCell, previousCell } from "./tables.ts";
 import { codeFence, linkBefore } from "./typing.ts";
 
@@ -132,9 +133,14 @@ export function keys(actions: KeyActions): Plugin[] {
 			joinBackward,
 			selectNodeBackward,
 		),
+		Delete: openAtEnd,
+		"Mod-Delete": openAtEnd,
 		Tab: chainCommands(nextCell, indentItem, tab),
 		"Shift-Tab": chainCommands(previousCell, outdentItem, () => true),
-		ArrowDown: lineAfterLast,
+		ArrowDown: chainCommands(pastFolded("down"), lineAfterLast),
+		ArrowUp: pastFolded("up"),
+		ArrowLeft: pastFolded("left"),
+		ArrowRight: pastFolded("right"),
 		"Mod-z": undo,
 		"Shift-Mod-z": redo,
 		"Mod-y": redo,
@@ -142,6 +148,7 @@ export function keys(actions: KeyActions): Plugin[] {
 		"Mod-i": toggleMark(M.em),
 		"Mod-u": toggleMark(M.underline),
 		"Mod-e": toggleMark(M.code),
+		"Shift-Mod-e": unfoldAll,
 		"Shift-Mod-x": toggleMark(M.strike),
 		"Shift-Mod-h": toggleMark(M.highlight),
 		"Mod-.": toggleMark(M.superscript),

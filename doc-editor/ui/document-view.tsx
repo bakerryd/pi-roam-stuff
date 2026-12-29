@@ -37,6 +37,7 @@ import type { NodePortal } from "../editor/node-view.ts";
 import type { OpenText } from "../live-text.ts";
 import { messages } from "../messages.ts";
 import { BlockHandle } from "./block-handle.tsx";
+import { Brackets } from "./brackets.tsx";
 import { CommentCards, CommentsChip, useComments } from "./comments.tsx";
 import styles from "./doc.module.css";
 import { EditorContext, useEditor, useEditorValue } from "./editor-state.ts";
@@ -256,6 +257,7 @@ function Page({ document, read, text, onSource }: OpenProps & { readonly onSourc
 						<EditorContext value={editor}>
 							<Portals editor={editor} />
 							<Large mount={mount} />
+							<Brackets frame={frame} />
 							{editable ? <BlockHandle frame={frame} /> : null}
 							{editable ? <TableTools frame={frame} /> : null}
 							{writing === undefined ? (

@@ -20,8 +20,10 @@ import {
 } from "react";
 import { comments as commentsLayer } from "../editor/decorations.ts";
 import type { DocEditor } from "../editor/doc-editor.ts";
+import { foldingOf } from "../editor/folding.ts";
 import type { OpenText } from "../live-text.ts";
 import { messages } from "../messages.ts";
+import { gutterRoom } from "./brackets.tsx";
 import { CommentDrafts, type DraftComment, type DraftComments, draftsOf, keptWords } from "./comment-drafts.ts";
 import { type Reading, sendComments, settledAnchor } from "./comment-send.ts";
 import styles from "./doc.module.css";
@@ -225,15 +227,25 @@ export function CommentCards({
 		setMargin(wide);
 		const box = frame.getBoundingClientRect();
 		const text = editor.view.dom.getBoundingClientRect();
-		const size = editor.state.doc.content.size;
+		const { doc } = editor.state;
+		const size = doc.content.size;
+		const { hidden } = foldingOf(editor.state);
+		const margin = text.right - box.left;
 		let free = Number.NEGATIVE_INFINITY;
 		for (const card of element.querySelectorAll<HTMLElement>(":scope > [data-at]")) {
 			const [from, to] = card.dataset.at!.split(" ").map(Number) as [number, number];
+			// Words folded away under a heading take their card along.
+			if (hidden.has(doc.resolve(Math.min(from, size)).index(0))) {
+				card.style.visibility = "hidden";
+				continue;
+			}
 			const start = editor.view.coordsAtPos(Math.min(from, size), 1);
 			const end = editor.view.coordsAtPos(Math.min(to, size), -1);
 			if (wide) {
 				const top = Math.max(start.top - box.top - 8, free);
-				card.style.left = `${text.right - box.left + 28}px`;
+				// Past the gutter where there is room for it, over it before the card would be cut off.
+				const past = Math.min(margin + gutterRoom(frame) + 10, frame.clientWidth - card.offsetWidth - 8);
+				card.style.left = `${Math.max(margin + 28, past)}px`;
 				card.style.top = `${top}px`;
 				free = top + card.offsetHeight + 10;
 			} else {

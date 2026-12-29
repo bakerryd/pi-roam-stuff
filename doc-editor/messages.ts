@@ -107,6 +107,12 @@ export const messages = docEditorPlugin.messages({
 		zoom: "Zoom",
 		outline: "Outline",
 
+		gutter: "Click a bracket to select it; double-click it to collapse or expand the group",
+		collapseSection: (name: string) => (name === "" ? "Collapse" : `Collapse “${name}”`),
+		expandSection: (name: string) => (name === "" ? "Expand" : `Expand “${name}”`),
+		collapseAll: "Collapse all sections",
+		expandAll: "Expand all sections",
+
 		rowAbove: "Row above",
 		rowBelow: "Row below",
 		columnBefore: "Column before",

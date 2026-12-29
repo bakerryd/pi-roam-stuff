@@ -2,6 +2,9 @@
  * The document editor's parts: the page and what a document holds in it (`.page :global(…)`: ProseMirror draws those,
  * under names of the document's own), the bars around it, and their menus and panels. Sizes in the page are in `em` of
  * the zoom.
+ *
+ * The page is a notebook of cells: its colours, its headings' sizes and indents and its gutter are iA-Writer's, which
+ * are Wolfram's.
  */
 
 .view,
@@ -11,14 +14,41 @@
 .linkCard,
 .suggestionCard,
 .card {
-	--doc-raised: light-dark(#ffffff, #303030);
-	--doc-sunk: color-mix(in srgb, var(--semantic-color-background-canvas), light-dark(#000000, #ffffff) 4%);
-	--doc-line: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.12));
-	--doc-hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
-	--doc-press: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
-	--doc-quiet: light-dark(#6f6e6b, #a3a3a0);
-	--doc-blue: light-dark(#2370cd, #4c94e8);
-	--doc-blue-fill: light-dark(#dbe8fa, #1d3a66);
+	/* The page's cells. */
+	--doc-paper: light-dark(#ffffff, #1e1c19);
+	--doc-text: light-dark(#000000, #e6e1d8);
+	--doc-title: light-dark(#cc0b02, #ff6b5e);
+	--doc-subtitle: light-dark(#595959, #b3ada3);
+	--doc-chapter: light-dark(#333333, #ece7de);
+	--doc-subchapter: light-dark(#4c4c4c, #cfc9bf);
+	--doc-section: light-dark(#c95119, #f0a070);
+	--doc-subsection: light-dark(#c66b29, #eba873);
+	--doc-subsubsection: light-dark(#ca4714, #f39462);
+	--doc-code-text: light-dark(#002cc3, #93b4ff);
+	--doc-code-paper: light-dark(#eaeaea, #2b2925);
+	--doc-link: light-dark(#1a5aa6, #8eb4d4);
+	--doc-marker: light-dark(#4c4c4c, #b3ada3);
+	--doc-bullet: light-dark(#cc0b02, #ff6b5e);
+	--doc-quote: light-dark(#5e5e5e, #9a9388);
+	--doc-rule: light-dark(#b2b2b2, #4a463f);
+	--doc-table-line: light-dark(#d0d0d0, #4a463f);
+	--doc-highlight: light-dark(#f3e3a6, #5c4a1e);
+	--doc-selection: light-dark(#c8def4, #33465c);
+	--doc-bracket: light-dark(#b2b2b2, #6a645b);
+	--doc-bracket-selected: light-dark(#b0d8fb, #2f5b85);
+	--doc-opener-edge: light-dark(#8e8e8e, #555049);
+	/* The bars around it, and what opens from them. */
+	--doc-bar: light-dark(#efeae2, #1e1c19);
+	--doc-bar-text: light-dark(#2c2926, #e6e1d8);
+	--doc-raised: light-dark(#f6f3ec, #2a2723);
+	--doc-line: light-dark(#e3dcd1, #3a362f);
+	--doc-hover: light-dark(rgb(111 87 30 / 0.1), rgb(230 225 216 / 0.08));
+	--doc-press: light-dark(rgb(111 87 30 / 0.18), rgb(230 225 216 / 0.14));
+	--doc-quiet: light-dark(#6f685f, #9a9388);
+	--doc-blue: light-dark(#1a5aa6, #8eb4d4);
+	--doc-blue-fill: light-dark(#c8def4, #33465c);
+	/* What is filled with blue under white. */
+	--doc-blue-strong: light-dark(#1a5aa6, #2f5b85);
 	--doc-serif: var(--primitive-font-family-serif);
 	--doc-sans: var(--primitive-font-family-sans-serif);
 	--doc-mono: var(--primitive-font-family-mono);
@@ -33,8 +63,8 @@
 	min-block-size: 0;
 	min-inline-size: 0;
 	overflow: hidden;
-	background-color: var(--semantic-color-background-canvas);
-	color: var(--semantic-color-text-primary);
+	background-color: var(--doc-paper);
+	color: var(--doc-bar-text);
 }
 
 .topBar {
@@ -46,6 +76,7 @@
 	min-block-size: 40px;
 	padding-inline: 8px;
 	border-block-end: 1px solid var(--doc-line);
+	background-color: var(--doc-bar);
 	font-size: 14px;
 }
 
@@ -81,10 +112,14 @@
 }
 
 .frame {
+	--doc-side: 56px;
+	/* The gutter at the text's right, as wide as its brackets are deep (`brackets.tsx`). */
+	--doc-gutter-gap: 22px;
+	--doc-gutter: calc(var(--doc-gutter-gap) + var(--doc-gutter-width, 21px) + 2px);
 	position: relative;
 	box-sizing: border-box;
 	min-block-size: 100%;
-	padding: 48px 56px 128px;
+	padding: 48px var(--doc-side) 128px;
 	cursor: text;
 }
 
@@ -93,9 +128,14 @@
 .page {
 	--doc-heading-font: var(--doc-serif);
 	--doc-body-font: var(--doc-sans);
+	/* One `em` of the body's text, and of the cells' indents: what headings of every size measure by. */
+	--doc-em: calc(16px * var(--doc-zoom, 1));
+	--doc-in: var(--doc-em);
 	max-inline-size: 42em;
-	margin-inline: auto;
-	font-size: calc(16px * var(--doc-zoom, 1));
+	/* In the middle while the gutter has its room beside it. */
+	margin-inline-start: auto;
+	margin-inline-end: max(calc(var(--doc-gutter) - var(--doc-side)), calc((100% - 42em) / 2));
+	font-size: var(--doc-em);
 }
 
 .view[data-heading-font="sans"] .page {
@@ -117,8 +157,8 @@
 .page :global(.doc) {
 	position: relative;
 	outline: none;
-	color: var(--semantic-color-text-primary);
-	caret-color: var(--doc-blue);
+	color: var(--doc-text);
+	caret-color: var(--doc-text);
 	font-family: var(--doc-body-font);
 	font-size: 1em;
 	line-height: 1.5;
@@ -131,7 +171,7 @@
 
 .page :global(.doc)::selection,
 .page :global(.doc) ::selection {
-	background-color: light-dark(#b9d5fb, #1f4a80);
+	background-color: var(--doc-selection);
 }
 
 .page :global(.doc.ProseMirror-hideselection) ::selection {
@@ -149,7 +189,6 @@
 	color: inherit;
 }
 
-.page :global(.doc > * + *),
 .page :global([data-doc="toggle-body"] > * + *),
 .page :global(.doc blockquote > * + *),
 .page :global([data-doc="footnote"] > * + *) {
@@ -169,48 +208,121 @@
 }
 
 .page :global(.doc h1) {
-	font-size: 2.125em;
+	color: var(--doc-title);
+	font-size: 2.71em;
 	letter-spacing: -0.01em;
 }
 
 .page :global(.doc h2) {
-	font-size: 1.4375em;
+	color: var(--doc-chapter);
+	font-size: 2.14em;
 }
 
 .page :global(.doc h3) {
-	font-size: 1.1875em;
+	color: var(--doc-subchapter);
+	font-size: 1.79em;
 }
 
 .page :global(.doc h4) {
-	font-size: 1em;
-	font-weight: 600;
+	color: var(--doc-section);
+	font-size: 1.79em;
 }
 
 .page :global(.doc h5) {
-	font-size: 0.9375em;
-	font-weight: 600;
+	color: var(--doc-subsection);
+	font-size: 1.29em;
 }
 
 .page :global(.doc h6) {
-	color: var(--doc-quiet);
-	font-size: 0.875em;
-	font-weight: 600;
+	color: var(--doc-subsubsection);
+	font-size: 1.21em;
 }
 
-.page :global(.doc > * + h1) {
-	margin-block-start: 1.1em;
+/*
+ * The cells: each of the document's own blocks at its place, by the body's `em`. Where two meet, the wider of their
+ * margins parts them, so what is folded away leaves no trace.
+ */
+
+.page :global(.doc > *) {
+	margin-block: 0.35em;
+	margin-inline-start: calc(2.4 * var(--doc-in));
 }
 
-.page :global(.doc > * + h2) {
-	margin-block-start: 1.5em;
+.page :global(.doc > h1) {
+	margin-block: calc(0.6 * var(--doc-em)) calc(0.15 * var(--doc-em));
+	margin-inline-start: 0;
 }
 
-.page :global(.doc > * + h3) {
-	margin-block-start: 1.3em;
+.page :global(.doc > h2) {
+	margin-block: var(--doc-em) calc(0.35 * var(--doc-em));
+	margin-inline-start: 0;
 }
 
-.page :global(.doc > * + :is(h4, h5, h6)) {
-	margin-block-start: 1.25em;
+.page :global(.doc > h3) {
+	position: relative;
+	margin-block: calc(0.8 * var(--doc-em)) calc(0.3 * var(--doc-em));
+	margin-inline-start: calc(2.2 * var(--doc-in));
+}
+
+.page :global(.doc > h4) {
+	position: relative;
+	margin-block: calc(1.4 * var(--doc-em)) calc(0.45 * var(--doc-em));
+	margin-inline-start: 0;
+}
+
+.page :global(.doc > h5) {
+	margin-block: calc(0.9 * var(--doc-em)) calc(0.35 * var(--doc-em));
+	margin-inline-start: calc(1.45 * var(--doc-in));
+}
+
+.page :global(.doc > h6) {
+	margin-block: calc(0.7 * var(--doc-em)) calc(0.3 * var(--doc-em));
+}
+
+/* The line right under a title, without an empty one between them (`Binding.subtitles`). */
+.page :global(.doc > .doc-subtitle) {
+	margin-block: calc(0.1 * var(--doc-em)) calc(0.9 * var(--doc-em));
+	margin-inline-start: 0;
+	color: var(--doc-subtitle);
+	font-family: var(--doc-heading-font);
+	font-size: 1.5em;
+	line-height: 1.25;
+}
+
+/* Room for the box that folds a section, where the words reach the text's edge. */
+.page :global(.doc > :is(h1, h2, h3, h4, h5, h6):not([data-align])) {
+	padding-inline-end: var(--doc-opener-room, 0.6em);
+}
+
+/* A subchapter's red square, a section's line over it. */
+
+.page :global(.doc > h3:not([data-align]))::after {
+	content: "";
+	position: absolute;
+	inset-block-start: 0.54em;
+	inset-inline-start: -0.62em;
+	inline-size: round(0.34em, 1px);
+	block-size: round(0.34em, 1px);
+	background-color: var(--doc-bullet);
+	pointer-events: none;
+}
+
+.page :global(.doc > h4)::after {
+	content: "";
+	position: absolute;
+	inset-block-start: calc(-0.55 * var(--doc-em));
+	inset-inline: 0;
+	block-size: 1px;
+	background-color: var(--doc-rule);
+	pointer-events: none;
+}
+
+.page :global(.doc > :first-child) {
+	margin-block-start: 0;
+}
+
+.page :global(.doc > .doc-folded) {
+	display: none;
 }
 
 .page :global(.doc [data-align="center"]) {
@@ -243,7 +355,7 @@
 }
 
 .page :global(.doc a) {
-	color: var(--semantic-color-text-link);
+	color: var(--doc-link);
 	text-decoration: underline;
 	text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
 	text-underline-offset: 0.18em;
@@ -253,16 +365,29 @@
 .page :global(.doc :is(p, li, h1, h2, h3, h4, h5, h6, td, th, summary) code),
 .page :global(.doc code[data-doc="html"]),
 .page :global(.doc kbd) {
-	padding: 0.1em 0.3em;
-	border-radius: 4px;
-	background-color: var(--doc-hover);
 	font-family: var(--doc-mono);
-	font-size: 0.875em;
+	font-size: 0.9em;
+}
+
+.page :global(.doc :is(p, li, h1, h2, h3, h4, h5, h6, td, th, summary) code) {
+	color: var(--doc-code-text);
+}
+
+/* In a colour of its own, or crossed out by a suggestion, code reads as the words around it do. */
+.page :global(.doc :is(span[data-color], ins, del[data-suggested]) code) {
+	color: inherit;
+}
+
+.page :global(.doc code[data-doc="html"]),
+.page :global(.doc kbd) {
+	padding: 0.1em 0.3em;
+	background-color: var(--doc-code-paper);
 }
 
 .page :global(.doc kbd) {
-	border: 1px solid var(--doc-line);
+	border: 1px solid var(--doc-rule);
 	border-block-end-width: 2px;
+	border-radius: 4px;
 }
 
 /* Colours: a known one in the shade that reads on the theme, another as it is written. */
@@ -274,7 +399,7 @@
 .page :global(.doc mark) {
 	padding-block: 0.08em;
 	border-radius: 2px;
-	background-color: light-dark(#fdecc8, #89632a);
+	background-color: var(--doc-highlight);
 	color: inherit;
 }
 
@@ -394,25 +519,34 @@
 .page[data-large] :global(.doc > *) {
 	content-visibility: auto;
 	contain-intrinsic-block-size: auto 1.5em;
-	overflow-clip-margin: 32px;
+	/* What a cell draws beside itself: a subchapter's square, a section's line, a caret's name. */
+	overflow-clip-margin: 64px;
 }
 
 /* Lists */
 
 .page :global(.doc :is(ul, ol)) {
-	padding-inline-start: 1.875em;
+	padding-inline-start: 1.4em;
+}
+
+.page :global(.doc > :is(ul, ol)) {
+	margin-inline-start: 0;
+	padding-inline-start: calc(1.3em + 2 * var(--doc-in));
 }
 
 .page :global(.doc ul) {
-	list-style: disc;
+	list-style: none;
 }
 
-.page :global(.doc ul ul) {
-	list-style: circle;
-}
-
-.page :global(.doc ul ul ul) {
-	list-style: square;
+.page :global(.doc ul > li:not([data-checked]))::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 0.69em;
+	inset-inline-start: -0.67em;
+	inline-size: round(0.34em, 1px);
+	block-size: round(0.34em, 1px);
+	background-color: var(--doc-bullet);
+	pointer-events: none;
 }
 
 .page :global(.doc ol) {
@@ -436,7 +570,7 @@
 }
 
 .page :global(.doc ol > li::marker) {
-	color: var(--doc-quiet);
+	color: var(--doc-marker);
 	font-variant-numeric: tabular-nums;
 }
 
@@ -461,8 +595,8 @@
 }
 
 .page :global(.doc-box:checked) {
-	border-color: var(--doc-blue);
-	background-color: var(--doc-blue);
+	border-color: var(--doc-blue-strong);
+	background-color: var(--doc-blue-strong);
 }
 
 .page :global(.doc-box:checked)::before {
@@ -491,21 +625,22 @@
 /* Quotes, lines, toggles, notes */
 
 .page :global(.doc blockquote) {
-	padding-inline-start: 1em;
-	border-inline-start: 3px solid light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.25));
+	padding-inline-start: calc(1em - 3px);
+	border-inline-start: 3px solid var(--doc-rule);
+	color: var(--doc-quote);
 }
 
 .page :global(.doc hr) {
 	block-size: 1px;
 	margin-block: 1.25em;
 	border: 0;
-	background-color: light-dark(rgb(0 0 0 / 0.18), rgb(255 255 255 / 0.2));
+	background-color: var(--doc-rule);
 	background-clip: content-box;
 	cursor: pointer;
 }
 
-.page :global(.doc hr + *) {
-	margin-block-start: 0;
+.page :global(.doc > hr) {
+	margin-inline-start: 0;
 }
 
 .page :global(.doc-toggle) {
@@ -600,8 +735,7 @@
 .page :global(.doc-table) {
 	overflow-x: auto;
 	margin-block: 0.75em;
-	border: 1px solid light-dark(#d8d8d6, #3a3a3a);
-	border-radius: 4px;
+	border: 1px solid var(--doc-table-line);
 	scrollbar-width: thin;
 }
 
@@ -615,8 +749,8 @@
 	position: relative;
 	box-sizing: border-box;
 	min-inline-size: 6em;
-	padding: 0.3em 0.65em;
-	border: 1px solid light-dark(#d8d8d6, #3a3a3a);
+	padding: 0.25em 0.5em;
+	border: 1px solid var(--doc-table-line);
 	font-weight: inherit;
 	text-align: start;
 	vertical-align: top;
@@ -632,7 +766,7 @@
 
 .page :global(.doc-table tr:first-child > *) {
 	border-block-start: 0;
-	background-color: light-dark(rgb(0 0 0 / 0.035), rgb(255 255 255 / 0.05));
+	background-color: var(--doc-code-paper);
 	font-weight: 600;
 }
 
@@ -661,22 +795,36 @@
 .page :global(.doc-code),
 .page :global(.doc pre[data-doc="source"]) {
 	position: relative;
-	margin-block: 0.75em;
-	border-radius: 8px;
-	background-color: var(--doc-sunk);
+	margin-block: 0.5em;
+	background-color: var(--doc-code-paper);
+}
+
+/* Its words stand where the text's do, the paper around them. */
+.page :global(.doc > .doc-code),
+.page :global(.doc > pre[data-doc="source"]) {
+	margin-inline-start: calc(2.4 * var(--doc-in) - 0.5 * var(--doc-em));
 }
 
 .page :global(.doc-code pre),
 .page :global(.doc-formula pre),
 .page :global(.doc pre[data-doc="source"]) {
 	overflow-x: auto;
-	padding: 0.85em 1em;
+	padding: calc(0.5 * var(--doc-em));
 	font-family: var(--doc-mono);
-	font-size: 0.875em;
-	line-height: 1.55;
+	font-size: 0.9em;
+	line-height: 1.5;
 	white-space: pre;
 	tab-size: 2;
 	scrollbar-width: thin;
+}
+
+/* A notebook's code is blue; what a language colours of its own (keywords, strings, comments) stays so. */
+.page :global(.doc-code pre) {
+	--semantic-color-text-code: var(--doc-code-text);
+	--semantic-color-text-code-variable: var(--doc-code-text);
+	--semantic-color-text-code-punctuation: var(--doc-code-text);
+	color: var(--doc-code-text);
+	font-weight: 600;
 }
 
 .page :global(.doc-code pre code),
@@ -687,7 +835,7 @@
 }
 
 .page :global(.doc pre[data-doc="source"]) {
-	border: 1px dashed var(--doc-line);
+	border: 1px dashed var(--doc-rule);
 	background: none;
 	color: var(--doc-quiet);
 }
@@ -699,7 +847,6 @@
 
 .page :global(.doc-formula) {
 	margin-block: 0.75em;
-	border-radius: 8px;
 }
 
 .page :global(.doc-formula > div) {
@@ -707,7 +854,7 @@
 }
 
 .page :global(.doc-formula[data-editing]) {
-	background-color: var(--doc-sunk);
+	background-color: var(--doc-code-paper);
 }
 
 .page :global(.doc-formula:not([data-editing]) pre) {
@@ -725,7 +872,7 @@
 	align-items: center;
 	gap: 2px;
 	border-radius: 6px;
-	background-color: var(--doc-sunk);
+	background-color: var(--doc-code-paper);
 	font-size: 12px;
 	opacity: 0;
 	transition: opacity 100ms;
@@ -753,7 +900,7 @@
 
 .codeTool:hover {
 	background-color: var(--doc-hover);
-	color: var(--semantic-color-text-primary);
+	color: var(--doc-bar-text);
 }
 
 .codeTool svg {
@@ -868,7 +1015,7 @@
 	border: 1px solid var(--doc-line);
 	border-radius: 6px;
 	background: none;
-	color: var(--semantic-color-text-primary);
+	color: var(--doc-bar-text);
 	font: inherit;
 	cursor: pointer;
 }
@@ -958,7 +1105,7 @@
 	padding: 0 0.5em;
 	border: 0;
 	border-radius: 1em;
-	background-color: light-dark(#ececea, #2a2a2a);
+	background-color: var(--doc-code-paper);
 	color: inherit;
 	font: inherit;
 	line-height: 1.375;
@@ -1041,7 +1188,7 @@ button.docChip:hover {
 }
 
 .contentsItem:hover {
-	color: var(--semantic-color-text-primary);
+	color: var(--doc-bar-text);
 	text-decoration: underline;
 	text-underline-offset: 0.2em;
 }
@@ -1074,7 +1221,7 @@ button.docChip:hover {
 }
 
 .page :global(.doc-kept) {
-	background-color: light-dark(#b9d5fb, #1f4a80);
+	background-color: var(--doc-selection);
 }
 
 .page :global(.doc-commented) {
@@ -1216,7 +1363,7 @@ button.docChip:hover {
 
 .tool:is([aria-pressed="true"], [data-active]) {
 	background-color: var(--doc-blue-fill);
-	color: light-dark(#1b5cae, #7db4f5);
+	color: light-dark(#1a5aa6, #cfe2f3);
 }
 
 .tool:disabled {
@@ -1230,7 +1377,8 @@ button.docChip:hover {
 .swatch:focus-visible,
 .reaction:focus-visible,
 .grip:focus-visible,
-.handle:focus-visible {
+.handle:focus-visible,
+.opener:focus-visible {
 	outline: 2px solid var(--doc-blue);
 	outline-offset: 1px;
 }
@@ -1277,7 +1425,7 @@ button.docChip:hover {
 	border-radius: 10px;
 	background-color: var(--doc-raised);
 	box-shadow: 0 4px 16px rgb(0 0 0 / 0.22);
-	color: var(--semantic-color-text-primary);
+	color: var(--doc-bar-text);
 	cursor: default;
 	scrollbar-width: none;
 	visibility: hidden;
@@ -1327,8 +1475,9 @@ button.docChip:hover {
 	);
 }
 
-.swatchShown[data-paper=""] {
-	background-color: light-dark(#fdecc8, #89632a);
+.swatchShown[data-paper=""],
+.swatch[data-doc-colour="yellow"][data-paper] {
+	background-color: var(--doc-highlight);
 }
 
 .swatches {
@@ -1386,7 +1535,7 @@ button.docChip:hover {
 	padding: 3px;
 	border: 1px solid var(--doc-line);
 	border-radius: 11px;
-	background-color: light-dark(#fbfbfa, #161616);
+	background-color: var(--doc-raised);
 	box-shadow: 0 2px 10px rgb(0 0 0 / 0.14);
 }
 
@@ -1426,7 +1575,7 @@ button.docChip:hover {
 	outline: 0;
 	background-color: var(--doc-raised);
 	box-shadow: 0 8px 28px rgb(0 0 0 / 0.28);
-	color: var(--semantic-color-text-primary);
+	color: var(--doc-bar-text);
 	font-size: 14px;
 	line-height: 20px;
 	scrollbar-width: thin;
@@ -1537,21 +1686,29 @@ button.docChip:hover {
 }
 
 .styleName[data-style="1"] {
-	font-size: 24px;
-	line-height: 32px;
+	color: var(--doc-title);
+	font-size: 26px;
+	line-height: 34px;
 }
 
 .styleName[data-style="2"] {
-	font-size: 19px;
+	color: var(--doc-chapter);
+	font-size: 21px;
 	line-height: 28px;
 }
 
+.styleName[data-style="3"] {
+	color: var(--doc-subchapter);
+	font-size: 18px;
+}
+
 .styleName[data-style="4"] {
-	font-size: 14px;
-	font-weight: 600;
+	color: var(--doc-section);
+	font-size: 18px;
 }
 
 .styleName[data-style="body"] {
+	color: var(--doc-text);
 	font-family: var(--doc-sans);
 	font-size: 14px;
 }
@@ -1800,7 +1957,7 @@ button.docChip:hover {
 }
 
 .day[aria-pressed="true"] {
-	background-color: #2370cd;
+	background-color: var(--doc-blue-strong);
 	color: #ffffff;
 	opacity: 1;
 }
@@ -1814,6 +1971,98 @@ button.docChip:hover {
 .option {
 	display: flex;
 	align-items: center;
+}
+
+/* The gutter: a bracket beside each cell, one around each group, the outermost the farthest from the text. */
+
+.gutter {
+	position: absolute;
+	z-index: 1;
+	inset-block: 0;
+	cursor: default;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.brackets {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	fill: none;
+	stroke: var(--doc-bracket);
+	stroke-linecap: square;
+	shape-rendering: crispedges;
+}
+
+.bracketSelected {
+	fill: var(--doc-bracket-selected);
+	stroke: none;
+	shape-rendering: auto;
+}
+
+.bracketFold {
+	fill: var(--doc-bracket);
+	stroke: none;
+}
+
+/* The box after a heading's words: in sight while its section is folded, or the pointer is on its line. */
+.opener {
+	--doc-opener: var(--doc-title);
+	position: absolute;
+	z-index: 2;
+	box-sizing: border-box;
+	padding: 0;
+	border: 1px solid var(--doc-opener-edge);
+	border-radius: 18%;
+	background-color: var(--doc-paper);
+	color: var(--doc-opener);
+	cursor: pointer;
+	opacity: 0;
+	pointer-events: none;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.opener:is([data-near], [aria-expanded="false"], :focus-visible) {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.opener:hover {
+	border-color: var(--doc-opener);
+	background-color: var(--doc-opener);
+	color: var(--doc-paper);
+}
+
+.opener[data-level="2"] {
+	--doc-opener: var(--doc-chapter);
+}
+
+.opener[data-level="3"] {
+	--doc-opener: var(--doc-subchapter);
+}
+
+.opener[data-level="4"] {
+	--doc-opener: var(--doc-section);
+}
+
+.opener[data-level="5"] {
+	--doc-opener: var(--doc-subsection);
+}
+
+.opener[data-level="6"] {
+	--doc-opener: var(--doc-subsubsection);
+}
+
+.opener svg {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 8.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 /* Where a dragged block goes. */
@@ -1913,8 +2162,8 @@ button.docChip:hover {
 }
 
 .handle:is(:hover, [data-popup-open]) {
-	border-color: #2370cd;
-	background-color: #2370cd;
+	border-color: var(--doc-blue-strong);
+	background-color: var(--doc-blue-strong);
 	color: #ffffff;
 }
 
@@ -1987,7 +2236,7 @@ button.docChip:hover {
 	inline-size: 12px;
 	block-size: 2px;
 	border-radius: 1px;
-	background-color: light-dark(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.3));
+	background-color: var(--doc-bracket);
 }
 
 .mark[data-level="0"] {
@@ -1999,7 +2248,7 @@ button.docChip:hover {
 }
 
 .mark[data-reading] {
-	background-color: var(--semantic-color-text-primary);
+	background-color: var(--doc-bar-text);
 }
 
 .outlineList {
@@ -2038,11 +2287,11 @@ button.docChip:hover {
 
 .outlineItem:hover {
 	background-color: var(--doc-press);
-	color: var(--semantic-color-text-primary);
+	color: var(--doc-bar-text);
 }
 
 .outlineItem[data-reading] {
-	color: var(--semantic-color-text-primary);
+	color: var(--doc-bar-text);
 }
 
 .outlineItem[data-level="1"] {
@@ -2198,7 +2447,15 @@ button.docChip:hover {
 
 @container (width < 640px) {
 	.frame {
-		padding: 28px 20px 120px;
+		--doc-side: 20px;
+		--doc-gutter-gap: 8px;
+		padding-block: 28px 120px;
+	}
+
+	/* The indents tell the headings apart still, and leave the text its width. */
+	.page {
+		--doc-in: calc(0.4 * var(--doc-em));
+		--doc-opener-room: 1em;
 	}
 
 	.outline {
@@ -2229,6 +2486,14 @@ button.docChip:hover {
 
 	.grip {
 		display: none;
+	}
+}
+
+/* Nothing points without pressing: what folds is always in sight. */
+@media (hover: none) {
+	.opener {
+		opacity: 1;
+		pointer-events: auto;
 	}
 }
 
