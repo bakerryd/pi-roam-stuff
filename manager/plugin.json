@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "yren.manager",
+	"version": "0.1.0",
+	"title": "Manager",
+	"description": "A shared Coding project conversation with daily reviews of project-visible chats.",
+	"requires": ["pi.coding", "pi.sessions", "pi.harness", "pi.agent-to-agent"]
+}
